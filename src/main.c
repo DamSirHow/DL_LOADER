@@ -1,12 +1,18 @@
 #include "foobar.h"
 #include <stdio.h>
 
-char *foo_by_calling_prog(void) { return "foo_main"; }
+char *foo_exported(void);
+char *bar_exported(void);
 
-char *bar_by_calling_prog(void) { return "bar_main"; }
+char *foo_by_calling_prog(void){
+  return "foo_imported";
+}
+char *bar_by_calling_prog(void){
+  return "bar_imported";
+}
 
-int main(void) {
+/*int main(void) {
   printf("%s\n%s\n", foo_exported(), bar_exported());
   printf("%s\n%s\n", foo_imported(), bar_imported());
   return 0;
-}
+}*/
