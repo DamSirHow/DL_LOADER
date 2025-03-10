@@ -1,5 +1,5 @@
-extern char *foo_by_calling_prog(void);
-extern char *bar_by_calling_prog(void);
+char *foo_by_calling_prog(void);
+char *bar_by_calling_prog(void);
 
 char *foo_exported(void) { return "foo"; }
 
