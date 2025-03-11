@@ -21,11 +21,6 @@ CC=gcc
 CFLAGS = -Wall -Werror -fpic
 LDFLAGS = -shared
 
-LD_LIBRARY_PATH:=./shared_library
-
-export $LD_LIBRARY_PATH
-
-
 all: shared_library/libfoobar.so isos_loader
 
 shared_library/foobar.o: shared_library/foobar.c
@@ -35,7 +30,7 @@ shared_library/libfoobar.so: shared_library/foobar.o
 	$(CC) $(LDFLAGS) -o $@ $^
 
 isos_loader: $(SRC_FILES) shared_library/libfoobar.so
-	$(CC) -rdynamic -Wall -o $@ $(SRC_FILES) -I$(INCLUDE_DIR) -L./shared_library -lfoobar
+	$(CC) -rdynamic -Wl,-rpath=./shared_library -Wall -o $@ $(SRC_FILES) -I$(INCLUDE_DIR) -L./shared_library -lfoobar
 
 clean:
 	rm -f shared_library/libfoobar.so shared_library/foobar.o isos_loader
