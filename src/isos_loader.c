@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include "dl.h"
 
+
 static char doc[] = "Isos_loader";
 
 static char args_doc[] = "";
@@ -10,20 +11,22 @@ static char args_doc[] = "";
 static struct argp_option options[] = {
     {"help", 'h', 0, 0, "Help message"},
     {"library", 'l', "LIBRARY", 0, "Library to load"},
-    {"function", 'f', "FUNCTION", 0, "Function to call"},
-    {0}
-};
+    {"functions", 'f', "FUNCTIONS", 0, "Functions to call"},
+    {0}};
 
-struct arguments {
+struct arguments
+{
   char *library;
-  char *function;
+  char **functions;
+  int nb_functions;
 };
 
-/* Parse a single option. */
-static error_t parse_opt(int key, char *arg, struct argp_state *state) {
+static error_t parse_opt(int key, char *arg, struct argp_state *state)
+{
   struct arguments *arguments = state->input;
 
-  switch (key) {
+  switch (key)
+  {
   case 'h':
     argp_state_help(state, stdout, ARGP_HELP_STD_HELP);
     break;
@@ -33,14 +36,25 @@ static error_t parse_opt(int key, char *arg, struct argp_state *state) {
     break;
 
   case 'f':
-    arguments->function = arg;
+    arguments->functions = malloc(sizeof(char *));
+    arguments->nb_functions = 0;
+    arguments->functions[arguments->nb_functions] = arg;
+    arguments->nb_functions++;
+    while (state->next < state->argc && state->argv[state->next][0] != '-')
+    {
+      char **tmp = realloc(arguments->functions, (arguments->nb_functions + 1) * sizeof(char *));
+      arguments->functions = tmp;
+      arguments->functions[arguments->nb_functions] = state->argv[state->next];
+      arguments->nb_functions++;
+      state->next++;
+    }
     break;
   case ARGP_KEY_ARG:
-    if(state->arg_num == 0)
+    if (state->arg_num == 0)
       argp_usage(state);
     arguments->library = arg;
   case ARGP_KEY_END:
-    if (!arguments->library || !arguments->function)
+    if (!arguments->library || arguments->nb_functions == 0)
       argp_usage(state);
     break;
 
@@ -52,7 +66,8 @@ static error_t parse_opt(int key, char *arg, struct argp_state *state) {
 
 static struct argp argp = {options, parse_opt, args_doc, doc};
 
-int main(int argc, char **argv) {
+int main(int argc, char **argv)
+{
   struct arguments arguments = {0};
   void *handle;
   char *(*func)();
@@ -60,16 +75,27 @@ int main(int argc, char **argv) {
   argp_parse(&argp, argc, argv, 0, 0, &arguments);
 
   handle = my_dlopen(arguments.library);
-  if (!handle) {
+  if (!handle)
+  {
     fprintf(stderr, "ERROR\n");
     exit(EXIT_FAILURE);
   }
 
-  *(void **) (&func) = my_dlsym(handle, arguments.function);
+  for (int i = 0; i < arguments.nb_functions; i++)
+  {
+    *(void **)(&func) = my_dlsym(handle, arguments.functions[i]);
+    if (!func)
+    {
+      fprintf(stderr, "ERROR: Cannot find function %s\n", arguments.functions[i]);
+      continue;
+    }
+    char *res = func();
+    printf("Function %s:\n---> %s\n", arguments.functions[i], res);
+  }
 
-  func();
-  char *res= func(); 
-  printf("string : %s\n", res);
-
+  if (arguments.functions)
+  {
+    free(arguments.functions);
+  }
   return EXIT_SUCCESS;
 }
