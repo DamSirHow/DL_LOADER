@@ -1,0 +1,5 @@
+*.o
+isos_loader
+src/*.o
+ressources
+shared_library/*.o
