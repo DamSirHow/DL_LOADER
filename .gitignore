@@ -4,3 +4,4 @@ src/*.o
 resources
 shared_library/*.o
 resources/*
+.clang-format
