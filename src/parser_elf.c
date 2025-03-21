@@ -47,7 +47,7 @@ static int is_number_of_segments_good(Elf64_Ehdr *ehdr_ptr) {
 }
 
 void parse_elf(const char *libpath, Elf64_Ehdr *ehdr_ptr) {
-  FILE *library = fopen("shared_library/"+libpath, "r");
+  FILE *library = fopen(libpath, "r");
   if (!library) {
     errx(1, "Error open\n");
   }
