@@ -1,8 +1,7 @@
+#include "dl.h"
 #include <argp.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include "dl.h"
-
 
 static char doc[] = "Isos_loader";
 
@@ -14,19 +13,16 @@ static struct argp_option options[] = {
     {"functions", 'f', "FUNCTIONS", 0, "Functions to call"},
     {0}};
 
-struct arguments
-{
+struct arguments {
   char *library;
   char **functions;
   int nb_functions;
 };
 
-static error_t parse_opt(int key, char *arg, struct argp_state *state)
-{
+static error_t parse_opt(int key, char *arg, struct argp_state *state) {
   struct arguments *arguments = state->input;
 
-  switch (key)
-  {
+  switch (key) {
   case 'h':
     argp_state_help(state, stdout, ARGP_HELP_STD_HELP);
     break;
@@ -40,9 +36,9 @@ static error_t parse_opt(int key, char *arg, struct argp_state *state)
     arguments->nb_functions = 0;
     arguments->functions[arguments->nb_functions] = arg;
     arguments->nb_functions++;
-    while (state->next < state->argc && state->argv[state->next][0] != '-')
-    {
-      char **tmp = realloc(arguments->functions, (arguments->nb_functions + 1) * sizeof(char *));
+    while (state->next < state->argc && state->argv[state->next][0] != '-') {
+      char **tmp = realloc(arguments->functions,
+                           (arguments->nb_functions + 1) * sizeof(char *));
       arguments->functions = tmp;
       arguments->functions[arguments->nb_functions] = state->argv[state->next];
       arguments->nb_functions++;
@@ -66,8 +62,7 @@ static error_t parse_opt(int key, char *arg, struct argp_state *state)
 
 static struct argp argp = {options, parse_opt, args_doc, doc};
 
-int main(int argc, char **argv)
-{
+int main(int argc, char **argv) {
   struct arguments arguments = {0};
   void *handle;
   char *(*func)();
@@ -75,26 +70,23 @@ int main(int argc, char **argv)
   argp_parse(&argp, argc, argv, 0, 0, &arguments);
 
   handle = my_dlopen(arguments.library);
-  if (!handle)
-  {
+  if (!handle) {
     fprintf(stderr, "ERROR\n");
     exit(EXIT_FAILURE);
   }
 
-  for (int i = 0; i < arguments.nb_functions; i++)
-  {
+  for (int i = 0; i < arguments.nb_functions; i++) {
     *(void **)(&func) = my_dlsym(handle, arguments.functions[i]);
-    if (!func)
-    {
-      fprintf(stderr, "ERROR: Cannot find function %s\n", arguments.functions[i]);
+    if (!func) {
+      fprintf(stderr, "ERROR: Cannot find function %s\n",
+              arguments.functions[i]);
       continue;
     }
     char *res = func();
     printf("Function %s:\n---> %s\n", arguments.functions[i], res);
   }
 
-  if (arguments.functions)
-  {
+  if (arguments.functions) {
     free(arguments.functions);
   }
   return EXIT_SUCCESS;

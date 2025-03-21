@@ -1,12 +1,10 @@
-#ifndef FOOBAR_H
-#define FOOBAR_H
+#pragma once
 
-extern char *foo_exported(void);
+extern const char *foo_exported(void);
 
-extern char *bar_exported(void);
+extern const char *bar_exported(void);
 
-extern char *foo_imported(void);
+//extern char *foo_imported(void);
 
-extern char *bar_imported(void);
+//extern char *bar_imported(void);
 
-#endif // define FOOBAR_H

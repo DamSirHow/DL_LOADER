@@ -1,5 +1,6 @@
 *.o
 isos_loader
 src/*.o
-ressources
+resources
 shared_library/*.o
+resources/*
