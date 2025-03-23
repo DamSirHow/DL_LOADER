@@ -33,12 +33,21 @@ static error_t parse_opt(int key, char *arg, struct argp_state *state) {
 
   case 'f':
     arguments->functions = malloc(sizeof(char *));
+    if (!arguments->functions) {
+      argp_failure(state, 1, ENOMEM, "Memory allocation failed");
+      return ENOMEM;
+    }
     arguments->nb_functions = 0;
     arguments->functions[arguments->nb_functions] = arg;
     arguments->nb_functions++;
     while (state->next < state->argc && state->argv[state->next][0] != '-') {
       char **tmp = realloc(arguments->functions,
                            (arguments->nb_functions + 1) * sizeof(char *));
+      if (!tmp) {
+        free(arguments->functions);
+        argp_failure(state, 1, ENOMEM, "Memory reallocation failed");
+        return ENOMEM;
+      }
       arguments->functions = tmp;
       arguments->functions[arguments->nb_functions] = state->argv[state->next];
       arguments->nb_functions++;
