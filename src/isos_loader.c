@@ -52,13 +52,13 @@ static error_t parse_opt(int key, char *arg, struct argp_state *state) {
       arguments->functions[arguments->nb_functions] = state->argv[state->next];
       arguments->nb_functions++;
       state->next++;
-      free(tmp);
     }
     break;
   case ARGP_KEY_ARG:
     if (state->arg_num == 0)
       argp_usage(state);
     arguments->library = arg;
+    break;
   case ARGP_KEY_END:
     if (!arguments->library || arguments->nb_functions == 0)
       argp_usage(state);
