@@ -52,6 +52,7 @@ static error_t parse_opt(int key, char *arg, struct argp_state *state) {
       arguments->functions[arguments->nb_functions] = state->argv[state->next];
       arguments->nb_functions++;
       state->next++;
+      free(tmp);
     }
     break;
   case ARGP_KEY_ARG:
@@ -80,14 +81,13 @@ int main(int argc, char **argv) {
 
   handle = my_dlopen(arguments.library);
   if (!handle) {
-    fprintf(stderr, "ERROR\n");
-    exit(EXIT_FAILURE);
+    err(EXIT_FAILURE,"ERROR");
   }
 
   for (int i = 0; i < arguments.nb_functions; i++) {
     *(void **)(&func) = my_dlsym(handle, arguments.functions[i]);
     if (!func) {
-      fprintf(stderr, "ERROR: Cannot find function %s\n",
+      warnx("ERROR: Cannot find function %s\n",
               arguments.functions[i]);
       continue;
     }
