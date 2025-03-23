@@ -54,6 +54,7 @@ void parse_elf(const char *libpath, Elf64_Ehdr *ehdr_ptr) {
   if (fread(ehdr_ptr, sizeof(*ehdr_ptr), 1, library) != 1) {
     err(1, "Error read\n");
   }
+  fclose(library);
 }
 
 int is_valid_elf(const char *libpath) {
