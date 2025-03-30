@@ -50,9 +50,11 @@ static int has_good_ph_size(Elf64_Ehdr *ehdr) {
   return ehdr->e_phentsize == sizeof(Elf64_Phdr);
 }
 
-static int verify_first_load_segment(Elf64_Phdr *phdr_ptr, Elf64_Ehdr *ehdr_ptr) {
+static int verify_first_load_segment(Elf64_Phdr *phdr_ptr,
+                                     Elf64_Ehdr *ehdr_ptr) {
   return phdr_ptr->p_offset <= ehdr_ptr->e_phoff &&
-         phdr_ptr->p_filesz >= ehdr_ptr->e_phoff + (ehdr_ptr->e_phnum * sizeof(Elf64_Phdr));
+         phdr_ptr->p_filesz >=
+             ehdr_ptr->e_phoff + (ehdr_ptr->e_phnum * sizeof(Elf64_Phdr));
 }
 
 static int verify_load_segments_order(Elf64_Phdr *load_segments, int count) {
@@ -113,8 +115,9 @@ int parse_and_verify_program_headers(FILE *library, Elf64_Ehdr *ehdr_ptr) {
   int load_segments_counter = 0;
   for (int i = 0; i < ehdr_ptr->e_phnum; i++) {
     fseek(library, ehdr_ptr->e_phoff + i * sizeof(Elf64_Phdr), SEEK_SET);
-    if (fread(phdr, sizeof(Elf64_Phdr), 1, library) !=
-        1) {
+    if (fread(phdr, sizeof(Elf64_Phdr), 1, library) != 1) {
+      free(phdr);
+      free(load_segments);
       warn("error read");
       return 0;
     }
