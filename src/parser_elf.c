@@ -108,7 +108,7 @@ int parse_and_verify_program_headers(FILE *library, Elf64_Ehdr *ehdr_ptr) {
   Elf64_Phdr *load_segments = malloc(ehdr_ptr->e_phnum * sizeof(Elf64_Phdr));
   if (!load_segments) {
     free(phdr);
-    free(load_segments);
+    //free(load_segments);
     warn("Error pointer load segments");
     return 0;
   }
