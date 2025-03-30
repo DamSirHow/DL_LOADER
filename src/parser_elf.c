@@ -159,7 +159,6 @@ int parse_and_verify_program_headers(FILE *library, Elf64_Ehdr *ehdr_ptr) {
 int is_valid_elf(const char *libpath) {
   FILE *library = fopen(libpath, "r");
   if (!library) {
-    fclose(library);
     errx(1, "Error open\n");
   }
   Elf64_Ehdr ehdr;
