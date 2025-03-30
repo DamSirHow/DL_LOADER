@@ -106,9 +106,13 @@ int parse_and_verify_program_headers(FILE *library, Elf64_Ehdr *ehdr_ptr) {
     return 0;
   }
   Elf64_Phdr *load_segments = malloc(ehdr_ptr->e_phnum * sizeof(Elf64_Phdr));
+  if (ehdr_ptr->e_phnum == 0 || ehdr_ptr->e_phnum > 65535) {
+    warnx("Invalid number of program headers");
+    return 0;
+  }
   if (!load_segments) {
     free(phdr);
-    //free(load_segments);
+    free(load_segments);
     warn("Error pointer load segments");
     return 0;
   }
