@@ -30,7 +30,7 @@ shared_library/libfoobar.so: shared_library/foobar.o
 	$(CC) $(LDFLAGS) -o $@ $^
 
 isos_loader: $(SRC_FILES) shared_library/libfoobar.so
-	$(CC) -Wl,-rpath=./shared_library -Wall -o $@ $(SRC_FILES) -I$(INCLUDE_DIR) -L./shared_library -lfoobar -lc 
+	$(CC) -Wl,-rpath=./shared_library -g -Wall -o $@ $(SRC_FILES) -I$(INCLUDE_DIR) -L./shared_library -lfoobar -lc 
 # $(CC) -rdynamic -Wl,-rpath=./shared_library -Wall -o $@ $(SRC_FILES) -I$(INCLUDE_DIR) -L./shared_library -lfoobar
 
 

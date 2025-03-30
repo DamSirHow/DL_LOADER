@@ -78,12 +78,10 @@ int main(int argc, char **argv) {
   char *(*func)();
 
   argp_parse(&argp, argc, argv, 0, 0, &arguments);
-
   handle = my_dlopen(arguments.library);
   if (!handle) {
     err(EXIT_FAILURE,"ERROR");
   }
-
   for (int i = 0; i < arguments.nb_functions; i++) {
     *(void **)(&func) = my_dlsym(handle, arguments.functions[i]);
     if (!func) {

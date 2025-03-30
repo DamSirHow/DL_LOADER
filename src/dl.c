@@ -1,7 +1,6 @@
 #include "dl.h"
 
 void *my_dlopen(char *filename) {
-  
   if (is_valid_elf(filename)) {
     return dlopen(filename, RTLD_LAZY);
   }

@@ -3,6 +3,7 @@
 #include <err.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 
 #define EI_NIDENT 16
 #define ELFMAG0 0x7f
@@ -13,6 +14,7 @@
 #define ET_DYN 3
 #define ET_x64 62
 
+#define PT_LOAD 1
 typedef struct {
   unsigned char e_ident[EI_NIDENT]; // en tete 16 bits
   uint16_t e_type;
@@ -30,6 +32,24 @@ typedef struct {
   uint16_t e_shstrndx;
 } Elf64_Ehdr;
 
-void parse_elf(const char *libpath,Elf64_Ehdr* ehdr_ptr);
+typedef struct {
+    uint32_t p_type;     
+    uint32_t p_flags;    
+    uint64_t p_offset;   
+    uint64_t p_vaddr;    
+    uint64_t p_paddr;    
+    uint64_t p_filesz;   
+    uint64_t p_memsz;    
+    uint64_t p_align;    
+} Elf64_Phdr;
+
+
+
+
+void parse_elf(FILE* library,Elf64_Ehdr* ehdr_ptr);
 
 int is_valid_elf(const char *libpath);
+
+uint64_t total_mem_load_size(Elf64_Phdr *load_segments, int count);
+
+int parse_and_verify_program_headers(FILE *library, Elf64_Ehdr *ehdr_ptr);
