@@ -94,7 +94,8 @@ void parse_elf(FILE *library, Elf64_Ehdr *ehdr_ptr) {
   }
 }
 
-int parse_and_verify_program_headers(FILE *library, Elf64_Ehdr *ehdr_ptr) {
+int parse_and_verify_program_headers(FILE *library, Elf64_Ehdr *ehdr_ptr,
+                                     Elf64_Phdr *load_segments) {
   if (!has_good_ph_size(ehdr_ptr)) {
     warnx("Error size program header");
     return 0;
@@ -105,21 +106,11 @@ int parse_and_verify_program_headers(FILE *library, Elf64_Ehdr *ehdr_ptr) {
     warn("Error pointer phdr");
     return 0;
   }
-  
-  Elf64_Phdr *load_segments = malloc(ehdr_ptr->e_phnum * sizeof(Elf64_Phdr));
-
-  if (!load_segments) {
-    free(phdr);
-    free(load_segments);
-    warn("Error pointer load segments");
-    return 0;
-  }
   int load_segments_counter = 0;
   for (int i = 0; i < ehdr_ptr->e_phnum; i++) {
     fseek(library, ehdr_ptr->e_phoff + i * sizeof(Elf64_Phdr), SEEK_SET);
     if (fread(phdr, sizeof(Elf64_Phdr), 1, library) != 1) {
       free(phdr);
-      free(load_segments);
       warn("error read");
       return 0;
     }
@@ -128,50 +119,32 @@ int parse_and_verify_program_headers(FILE *library, Elf64_Ehdr *ehdr_ptr) {
       load_segments_counter++;
     }
   }
+  free(phdr);
   if (load_segments_counter == 0) {
-    free(phdr);
-    free(load_segments);
     warnx("No PT_LOAD segments");
     return 0;
   }
   if (!verify_first_load_segment(&load_segments[0], ehdr_ptr)) {
-    free(phdr);
-    free(load_segments);
     warnx("First PT_LOAD segment doesn't span program headers");
     return 0;
   }
   if (!verify_load_segments_order(load_segments, load_segments_counter)) {
-    free(phdr);
-    free(load_segments);
     warnx("PT_LOAD segments not in ascending order");
     return 0;
   }
   if (!verify_load_segments_overlap(load_segments, load_segments_counter)) {
-    free(phdr);
-    free(load_segments);
     warnx("PT_LOAD segments overlap");
     return 0;
   }
-
-  free(phdr);
-  free(load_segments);
   return 1;
 }
 
-int is_valid_elf(const char *libpath) {
-  FILE *library = fopen(libpath, "r");
-  if (!library) {
-    errx(1, "Error open\n");
-  }
-  Elf64_Ehdr ehdr;
-  parse_elf(library, &ehdr);
-  if (!(has_magic_elf_start(&ehdr) && is_class_64(&ehdr) &&
-        is_type_dyn(&ehdr) && is_architecture_64(&ehdr) &&
-        has_good_size(&ehdr) && is_number_of_segments_good(&ehdr))) {
-    fclose(library);
+int is_valid_elf(FILE *library, Elf64_Ehdr *ehdr_ptr) {
+  parse_elf(library, ehdr_ptr);
+  if (!(has_magic_elf_start(ehdr_ptr) && is_class_64(ehdr_ptr) &&
+        is_type_dyn(ehdr_ptr) && is_architecture_64(ehdr_ptr) &&
+        has_good_size(ehdr_ptr) && is_number_of_segments_good(ehdr_ptr))) {
     return 0;
   }
-  int ph_check = parse_and_verify_program_headers(library, &ehdr);
-  fclose(library);
-  return ph_check;
+  return 1;
 }

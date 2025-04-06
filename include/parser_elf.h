@@ -15,6 +15,10 @@
 #define ET_x64 62
 
 #define PT_LOAD 1
+
+#define PF_X (1 << 0)        
+#define PF_W (1 << 1)
+#define PF_R (1 << 2)
 typedef struct {
   unsigned char e_ident[EI_NIDENT]; // en tete 16 bits
   uint16_t e_type;
@@ -33,23 +37,21 @@ typedef struct {
 } Elf64_Ehdr;
 
 typedef struct {
-    uint32_t p_type;     
-    uint32_t p_flags;    
-    uint64_t p_offset;   
-    uint64_t p_vaddr;    
-    uint64_t p_paddr;    
-    uint64_t p_filesz;   
-    uint64_t p_memsz;    
-    uint64_t p_align;    
+  uint32_t p_type;
+  uint32_t p_flags;
+  uint64_t p_offset;
+  uint64_t p_vaddr;
+  uint64_t p_paddr;
+  uint64_t p_filesz;
+  uint64_t p_memsz;
+  uint64_t p_align;
 } Elf64_Phdr;
 
+void parse_elf(FILE *library, Elf64_Ehdr *ehdr_ptr);
 
-
-
-void parse_elf(FILE* library,Elf64_Ehdr* ehdr_ptr);
-
-int is_valid_elf(const char *libpath);
+int is_valid_elf(FILE *library, Elf64_Ehdr *ehdr_ptr);
 
 uint64_t total_mem_load_size(Elf64_Phdr *load_segments, int count);
 
-int parse_and_verify_program_headers(FILE *library, Elf64_Ehdr *ehdr_ptr);
+int parse_and_verify_program_headers(FILE *library, Elf64_Ehdr *ehdr_ptr,
+                                     Elf64_Phdr *load_segments);

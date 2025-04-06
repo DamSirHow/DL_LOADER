@@ -82,6 +82,9 @@ int main(int argc, char **argv) {
   if (!handle) {
     err(EXIT_FAILURE,"ERROR");
   }
+
+
+
   for (int i = 0; i < arguments.nb_functions; i++) {
     *(void **)(&func) = my_dlsym(handle, arguments.functions[i]);
     if (!func) {
@@ -92,7 +95,6 @@ int main(int argc, char **argv) {
     char *res = func();
     printf("Function %s:\n---> %s\n", arguments.functions[i], res);
   }
-
   if (arguments.functions) {
     free(arguments.functions);
   }

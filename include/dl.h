@@ -1,7 +1,7 @@
 #pragma once
 
 #include <dlfcn.h>
-#include "parser_elf.h"
+#include "load_segments_memory.h"
 
 void *my_dlopen(char *filename);
 
