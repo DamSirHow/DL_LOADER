@@ -96,6 +96,7 @@ void parse_elf(FILE *library, Elf64_Ehdr *ehdr_ptr) {
 
 int parse_and_verify_program_headers(FILE *library, Elf64_Ehdr *ehdr_ptr,
                                      Elf64_Phdr *load_segments) {
+
   if (!has_good_ph_size(ehdr_ptr)) {
     warnx("Error size program header");
     return 0;
@@ -120,6 +121,7 @@ int parse_and_verify_program_headers(FILE *library, Elf64_Ehdr *ehdr_ptr,
     }
   }
   free(phdr);
+
   if (load_segments_counter == 0) {
     warnx("No PT_LOAD segments");
     return 0;

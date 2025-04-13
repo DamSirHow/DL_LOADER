@@ -15,10 +15,19 @@
 #define ET_x64 62
 
 #define PT_LOAD 1
+#define PT_DYNAMIC 2
+
+#define DT_NULL 0
+#define DT_RELA 7
+#define DT_RELASZ 8
+#define DT_RELAENT 9
+
+#define R_X86_64_RELATIVE 8
 
 #define PF_X (1 << 0)        
 #define PF_W (1 << 1)
 #define PF_R (1 << 2)
+
 typedef struct {
   unsigned char e_ident[EI_NIDENT]; // en tete 16 bits
   uint16_t e_type;
@@ -46,6 +55,22 @@ typedef struct {
   uint64_t p_memsz;
   uint64_t p_align;
 } Elf64_Phdr;
+
+typedef struct
+{
+  uint64_t d_tag;                        
+  union
+    {
+      uint64_t d_val;                
+      uint64_t d_ptr;          
+    } d_un;
+} Elf64_Dyn;
+
+typedef struct {
+  uint64_t r_offset;
+  uint64_t r_info;
+  int64_t r_addend;
+} Elf64_Rela;
 
 void parse_elf(FILE *library, Elf64_Ehdr *ehdr_ptr);
 

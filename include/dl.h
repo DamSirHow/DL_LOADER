@@ -2,6 +2,7 @@
 
 #include <dlfcn.h>
 #include "load_segments_memory.h"
+#include "relocations.h"
 
 void *my_dlopen(char *filename);
 

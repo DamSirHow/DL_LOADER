@@ -21,18 +21,25 @@ void *my_dlopen(char *filename) {
     fclose(library);
     err(1, "Error parse program header\n");
   }
-  free(load_segments);
+  /*free(load_segments);
   fclose(library);
-  return dlopen(filename, RTLD_LAZY);
-  /*void *handle = load_segments_memory(load_segments, ehdr.e_phnum, library);
+  return dlopen(filename, RTLD_LAZY);*/
+  void *handle = load_segments_memory(load_segments, ehdr.e_phnum, library);
   if (!handle) {
     free(load_segments);
     fclose(library);
     err(1, "Error loading segments\n");
   }
+  if (!relocations(handle, load_segments, ehdr.e_phnum, library, &ehdr)) {
+    munmap(handle, total_mem_load_size(load_segments, ehdr.e_phnum));
+    free(load_segments);
+    fclose(library);
+    err(1, "Error relocations\n");
+  }
+
   free(load_segments);
   fclose(library);
-  return handle;*/
+  return handle;
 }
 
 void *my_dlsym(void *handle, char *function_name) {
