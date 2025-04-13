@@ -8,9 +8,9 @@ static char doc[] = "Isos_loader";
 static char args_doc[] = "";
 
 static struct argp_option options[] = {
-    {"help", 'h', 0, 0, "Help message"},
-    {"library", 'l', "LIBRARY", 0, "Library to load"},
-    {"functions", 'f', "FUNCTIONS", 0, "Functions to call"},
+    {"help", 'h', 0, 0, "Help message",0},
+    {"library", 'l', "LIBRARY", 0, "Library to load",0},
+    {"functions", 'f', "FUNCTIONS", 0, "Functions to call",0},
     {0}};
 
 struct arguments {
