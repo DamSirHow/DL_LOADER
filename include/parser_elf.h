@@ -23,6 +23,7 @@
 #define DT_RELAENT 9
 
 #define R_X86_64_RELATIVE 8
+#define R_AARCH64_RELATIVE 1027
 
 #define PF_X (1 << 0)        
 #define PF_W (1 << 1)

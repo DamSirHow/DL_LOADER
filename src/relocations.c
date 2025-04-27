@@ -1,19 +1,18 @@
 #include "relocations.h"
 
 static int is_address_in_segment(uint64_t addr, Elf64_Phdr *segment) {
-    return addr >= segment->p_vaddr &&
-           addr < (segment->p_vaddr + segment->p_memsz);
+  return addr >= segment->p_vaddr &&
+         addr < (segment->p_vaddr + segment->p_memsz);
 }
 
-static Elf64_Phdr *find_segment_for_address(uint64_t addr,
-                                          Elf64_Phdr *segments,
-                                          int count) {
-    for (int i = 0; i < count; i++) {
-        if (is_address_in_segment(addr, &segments[i])) {
-            return &segments[i];
-        }
+static Elf64_Phdr *find_segment_for_address(uint64_t addr, Elf64_Phdr *segments,
+                                            int count) {
+  for (int i = 0; i < count; i++) {
+    if (is_address_in_segment(addr, &segments[i])) {
+      return &segments[i];
     }
-    return NULL;
+  }
+  return NULL;
 }
 
 int relocations(void *base_addr, Elf64_Phdr *load_segments, int load_count,
@@ -21,7 +20,7 @@ int relocations(void *base_addr, Elf64_Phdr *load_segments, int load_count,
   Elf64_Phdr phdr;
   uint64_t offset = 0;
   uint64_t size = 0;
-// Find the address of the .rela.dyn section
+  // Find the address of the .rela.dyn section
   for (int i = 0; i < ehdr->e_phnum; i++) {
     fseek(library, ehdr->e_phoff + i * sizeof(Elf64_Phdr), SEEK_SET);
     if (fread(&phdr, sizeof(Elf64_Phdr), 1, library) != 1) {
@@ -37,11 +36,11 @@ int relocations(void *base_addr, Elf64_Phdr *load_segments, int load_count,
   if (offset == 0 || size == 0) {
     return 0;
   }
-//Parse the section and verify
+  // Parse the section and verify
   Elf64_Dyn dyn;
   uint64_t rela_ent = sizeof(Elf64_Rela);
   fseek(library, phdr.p_offset, SEEK_SET);
-  while (size>=sizeof(Elf64_Dyn)) {
+  while (size >= sizeof(Elf64_Dyn)) {
 
     if (fread(&dyn, sizeof(Elf64_Dyn), 1, library) != 1) {
       return 0;
@@ -62,13 +61,13 @@ int relocations(void *base_addr, Elf64_Phdr *load_segments, int load_count,
       rela_ent = dyn.d_un.d_val;
       break;
     }
-    size-=sizeof(Elf64_Dyn);
+    size -= sizeof(Elf64_Dyn);
   }
 
-  if (!offset || !size || !rela_ent ) {
+  if (!offset || !size || !rela_ent) {
     return 0;
   }
-//Loop over all entries and perform the relocation
+  // Loop over all entries and perform the relocation
   uint64_t num_entries = size / rela_ent;
   Elf64_Rela rela;
 
@@ -78,7 +77,8 @@ int relocations(void *base_addr, Elf64_Phdr *load_segments, int load_count,
       return 0;
     }
 
-    if (rela.r_info !=(uint64_t) R_X86_64_RELATIVE) {
+    if (rela.r_info != (uint64_t)R_X86_64_RELATIVE &&
+        rela.r_info != (uint64_t)R_AARCH64_RELATIVE) {
       continue;
     }
     Elf64_Phdr *target_segment =

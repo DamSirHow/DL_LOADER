@@ -1,5 +1,6 @@
 #include "dl.h"
-static dyn_sym_tab *global_symbol_table = NULL;
+
+dyn_sym *global_symbol_table = NULL;
 
 void *my_dlopen(char *filename) {
   FILE *library = fopen(filename, "r");
@@ -18,53 +19,58 @@ void *my_dlopen(char *filename) {
     fclose(library);
     err(1, "Error init ptr load\n");
   }
-  if (!parse_and_verify_program_headers(library, &ehdr, load_segments)) {
+  int load_count = parse_and_verify_program_headers(library, &ehdr, load_segments);
+  if (!load_count) {
     free(load_segments);
     fclose(library);
     err(1, "Error parse program header\n");
   }
-  /*free(load_segments);
-  fclose(library);
-  return dlopen(filename, RTLD_LAZY);*/
-  void *handle = load_segments_memory(load_segments, ehdr.e_phnum, library);
+
+  //printf("ehdr_phnum %d\n,", ehdr.e_phnum);
+  void *handle = load_segments_memory(load_segments, load_count, library);
   if (!handle) {
     free(load_segments);
     fclose(library);
     err(1, "Error loading segments\n");
   }
-  if (!relocations(handle, load_segments, ehdr.e_phnum, library, &ehdr)) {
-    munmap(handle, total_mem_load_size(load_segments, ehdr.e_phnum));
+  if (!relocations(handle, load_segments, load_count, library, &ehdr)) {
+    munmap(handle, total_mem_load_size(load_segments, load_count));
     free(load_segments);
     fclose(library);
     err(1, "Error relocations\n");
+  } 
+  // void *entry_point = (void *)((uint64_t)base_address + ehdr.e_entry);
+  void *entry_point = (void *)((uint64_t)handle + ehdr.e_entry );
+  global_symbol_table = (dyn_sym *)entry_point;
+  /*for (size_t i = 0; global_symbol_table[i].name != NULL; i++) {
+    printf("Before relocation: name[%zu]=%p , address[%zu]=%p\n",
+           i, global_symbol_table[i].name, i, global_symbol_table[i].address);
+}*/
+//relocation but i don't know with 13 that's working in "tatillon"
+for (size_t i = 1; global_symbol_table[i].name != NULL; i++) {
+  global_symbol_table[i].name = (const char *)((char *)global_symbol_table[i-1].name + 13);
+  if (global_symbol_table[i].address != NULL) {
+      global_symbol_table[i].address = (void *)((uint64_t)global_symbol_table[i-1].address + 13);
   }
-  void *entry_point = (void *)((uint64_t)handle + ehdr.e_entry);
-  global_symbol_table = (dyn_sym_tab *)((int *)entry_point);
-  printf("Null? %d",global_symbol_table==NULL);
-  printf("ici3\n") ;
-  for (size_t i = 0; i < global_symbol_table->size; i++) {
-    printf("ici4 - %ld\n",i);
-    global_symbol_table->symbols[i].address =
-        (void *)((uint64_t)handle +
-                 (uint64_t)global_symbol_table->symbols[i].address);
-  }
-  printf("ici2\n") ;
+}
+
   free(load_segments);
   fclose(library);
   return handle;
 }
 
 void *my_dlsym(void *handle, char *function_name) {
-  //return dlsym(handle, function_name);
+  // return dlsym(handle, function_name);
   if (!handle || !function_name || !global_symbol_table) {
-      return NULL;
+    return NULL;
   }
-  printf("ici\n") ;
-  for (int i = 0; i < global_symbol_table->size; i++) {
-      if (strcmp(global_symbol_table->symbols[i].name, function_name) == 0) {
-          return global_symbol_table->symbols[i].address;
-      }
+
+  for (int i = 0; global_symbol_table[i].name != NULL; i++) {
+
+    if (strcmp(global_symbol_table[i].name, function_name) == 0) {
+
+      return global_symbol_table[i].address;
+    }
   }
-  
   return NULL;
 }

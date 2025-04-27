@@ -1,5 +1,6 @@
 #include "parser_elf.h"
 
+
 static int has_magic_elf_start(Elf64_Ehdr *ehdr_ptr) {
   if (ehdr_ptr->e_ident[0] == ELFMAG0 && ehdr_ptr->e_ident[1] == ELFMAG1 &&
       ehdr_ptr->e_ident[2] == ELFMAG2 && ehdr_ptr->e_ident[3] == ELFMAG3) {
@@ -93,7 +94,7 @@ void parse_elf(FILE *library, Elf64_Ehdr *ehdr_ptr) {
     err(1, "Error read\n");
   }
 }
-
+// parse verify and return the number of load segments
 int parse_and_verify_program_headers(FILE *library, Elf64_Ehdr *ehdr_ptr,
                                      Elf64_Phdr *load_segments) {
 
@@ -101,14 +102,17 @@ int parse_and_verify_program_headers(FILE *library, Elf64_Ehdr *ehdr_ptr,
     warnx("Error size program header");
     return 0;
   }
+  //tmp elf64_pdr to initalize after the tab
   Elf64_Phdr *phdr = malloc(sizeof(Elf64_Phdr));
   if (!phdr) {
     free(phdr);
     warn("Error pointer phdr");
     return 0;
   }
+  //pt load tab loading
   int load_segments_counter = 0;
   for (int i = 0; i < ehdr_ptr->e_phnum; i++) {
+    //parsing the program header
     fseek(library, ehdr_ptr->e_phoff + i * sizeof(Elf64_Phdr), SEEK_SET);
     if (fread(phdr, sizeof(Elf64_Phdr), 1, library) != 1) {
       free(phdr);
@@ -121,11 +125,12 @@ int parse_and_verify_program_headers(FILE *library, Elf64_Ehdr *ehdr_ptr,
     }
   }
   free(phdr);
-
+  //printf("load_segments_counter: %d\n", load_segments_counter);
   if (load_segments_counter == 0) {
     warnx("No PT_LOAD segments");
     return 0;
   }
+  //verifications
   if (!verify_first_load_segment(&load_segments[0], ehdr_ptr)) {
     warnx("First PT_LOAD segment doesn't span program headers");
     return 0;
@@ -138,7 +143,7 @@ int parse_and_verify_program_headers(FILE *library, Elf64_Ehdr *ehdr_ptr,
     warnx("PT_LOAD segments overlap");
     return 0;
   }
-  return 1;
+  return load_segments_counter;
 }
 
 int is_valid_elf(FILE *library, Elf64_Ehdr *ehdr_ptr) {

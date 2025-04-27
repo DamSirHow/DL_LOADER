@@ -1,3 +1,5 @@
+#include <stddef.h>
+#include <stdio.h>
 // char *foo_by_calling_prog(void);
 // char *bar_by_calling_prog(void);
 
@@ -6,10 +8,10 @@ typedef struct {
   void *address;
 } dyn_sym;
 
-typedef struct {
+/*typedef struct {
   int size;
   dyn_sym *symbols;
-} dyn_sym_tab;
+} dyn_sym_tab;*/
 
 const char *foo_exported(void) { return "foo"; }
 
@@ -19,12 +21,14 @@ const char *bar_exported(void) { return "bar"; }
 
 // char *bar_imported(void) { return bar_by_calling_prog(); }
 
-static dyn_sym symbols[] = {
+
+dyn_sym symbol_table[] = {
     { .name = "foo_exported", .address = foo_exported },
-    { .name = "bar_exported", .address = bar_exported }
+    { .name = "bar_exported", .address = bar_exported },
+    { .name = NULL, .address = NULL }
 };
 
-__attribute__((visibility("default"))) const dyn_sym_tab symbol_table={
+/*const dyn_sym_tab symbol_table={
     .size = 2,
     .symbols = symbols
-};;
+};*/

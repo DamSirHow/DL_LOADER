@@ -18,7 +18,7 @@ SRC_FILES=./src/isos_loader.c ./src/main.c ./src/dl.c ./src/parser_elf.c ./src/l
 #vpath %.c path/to/src
 
 CC=gcc
-CFLAGS = -Wall -Werror -fpic 
+CFLAGS = -Wall -Werror -fPIC -fvisibility=hidden
 LDFLAGS = -shared -nostdlib
 
 all: shared_library/libfoobar.so isos_loader
@@ -27,7 +27,7 @@ shared_library/foobar.o: shared_library/foobar.c
 	$(CC) -c $(CFLAGS) $< -o $@
 
 shared_library/libfoobar.so: shared_library/foobar.o
-	$(CC) $(LDFLAGS) -o $@ $^
+	$(CC) $(LDFLAGS) -Wl,-e,symbol_table -o $@ $^
 
 isos_loader: $(SRC_FILES) shared_library/libfoobar.so
 	$(CC) -Wl,-rpath=./shared_library -g -Wall -o $@ $(SRC_FILES) -I$(INCLUDE_DIR) -L./shared_library -lfoobar -lc 
