@@ -48,7 +48,7 @@ void *my_dlopen(char *filename) {
 }*/
 //relocation but i don't know with 13 that's working in "tatillon"
 for (size_t i = 1; global_symbol_table[i].name != NULL; i++) {
-  global_symbol_table[i].name = (const char *)((char *)global_symbol_table[i-1].name + 13);
+  global_symbol_table[i].name = global_symbol_table[i-1].name + 13;
   if (global_symbol_table[i].address != NULL) {
       global_symbol_table[i].address = (void *)((uint64_t)global_symbol_table[i-1].address + 13);
   }
