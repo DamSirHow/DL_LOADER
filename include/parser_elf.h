@@ -29,6 +29,7 @@
 #define PF_W (1 << 1)
 #define PF_R (1 << 2)
 
+/// @brief ELF file header structure
 typedef struct {
   unsigned char e_ident[EI_NIDENT]; // en tete 16 bits
   uint16_t e_type;
@@ -46,6 +47,7 @@ typedef struct {
   uint16_t e_shstrndx;
 } Elf64_Ehdr;
 
+/// @brief ELF program header
 typedef struct {
   uint32_t p_type;
   uint32_t p_flags;
@@ -57,27 +59,45 @@ typedef struct {
   uint64_t p_align;
 } Elf64_Phdr;
 
+/// @brief ELF dynamic section entry
 typedef struct
 {
-  uint64_t d_tag;                        
+  uint64_t d_tag;
   union
     {
-      uint64_t d_val;                
-      uint64_t d_ptr;          
+      uint64_t d_val;
+      uint64_t d_ptr;
     } d_un;
 } Elf64_Dyn;
 
+/// @brief ELF relocation entry with addend
 typedef struct {
   uint64_t r_offset;
   uint64_t r_info;
   int64_t r_addend;
 } Elf64_Rela;
 
+/// @brief Parse ELF header from file
+/// @param library Opened ELF file
+/// @param ehdr_ptr Pointer to ELF header struct
 void parse_elf(FILE *library, Elf64_Ehdr *ehdr_ptr);
 
+/// @brief Check if ELF file is valid
+/// @param library Opened ELF file
+/// @param ehdr_ptr Pointer to ELF header struct
+/// @return 1 if valid, 0 otherwise
 int is_valid_elf(FILE *library, Elf64_Ehdr *ehdr_ptr);
 
+/// @brief Compute total memory size for loadable segments
+/// @param load_segments Array of program headers
+/// @param count Number of segments
+/// @return Total memory size needed
 uint64_t total_mem_load_size(Elf64_Phdr *load_segments, int count);
 
+/// @brief Parse and verify program headers, fill load_segments
+/// @param library Opened ELF file
+/// @param ehdr_ptr Pointer to ELF header struct
+/// @param load_segments Array to fill with loadable segments
+/// @return Number of loadable segments, 0 on error
 int parse_and_verify_program_headers(FILE *library, Elf64_Ehdr *ehdr_ptr,
                                      Elf64_Phdr *load_segments);

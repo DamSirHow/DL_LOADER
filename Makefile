@@ -1,4 +1,5 @@
-# 
+# Challenge 1 
+#
 # This Makefile is for the ISOS project and ensure compatibility with the CI.
 # Make sure to include this file in your root Makefile (i.e., at the top-level of your repository).
 #
@@ -31,7 +32,6 @@ shared_library/libfoobar.so: shared_library/foobar.o
 
 isos_loader: $(SRC_FILES) shared_library/libfoobar.so
 	$(CC) -Wl,-rpath=./shared_library -g -Wall -o $@ $(SRC_FILES) -I$(INCLUDE_DIR) -L./shared_library -lfoobar -lc 
-# $(CC) -rdynamic -Wl,-rpath=./shared_library -Wall -o $@ $(SRC_FILES) -I$(INCLUDE_DIR) -L./shared_library -lfoobar
 
 
 clean:

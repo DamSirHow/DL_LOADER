@@ -1,11 +1,17 @@
+//Challenge 4 
 #include "load_segments_memory.h"
 
+/// @brief Load ELF segments into memory with correct permissions
+/// @param load_segments Array of ELF program headers
+/// @param count Number of segments
+/// @param library Opened ELF file
+/// @return Base address of mapped memory or NULL on failure
 void *load_segments_memory(Elf64_Phdr *load_segments, int count,
                            FILE *library) {
   if (count == 0) {
     return NULL;
   }
-  //recompute totalsize to be page aligned
+  //recompute total size to be page aligned
   const long page_size = sysconf(_SC_PAGE_SIZE);
   uint64_t total_size = total_mem_load_size(load_segments, count);
   //printf("total_size: %lu\n", total_size);
@@ -19,7 +25,7 @@ void *load_segments_memory(Elf64_Phdr *load_segments, int count,
     warn("Error mmap");
     return NULL;
   }
-  // base address is the address of the first load segment
+  // Calculate base address for relocation
   uint64_t base_address = (uint64_t)mapping - load_segments[0].p_vaddr;
 
   for (int i = 0; i < count; i++) {
@@ -45,7 +51,7 @@ void *load_segments_memory(Elf64_Phdr *load_segments, int count,
     uint64_t quotient = (uint64_t)(real_size / page_size);
     real_size = page_size * (quotient + 1);
     void *load_addr = (void *)(real_vaddr + base_address);
-
+    //Set memory protections for a segment
     int prot = 0;
     if (load_segments[i].p_flags & PF_R) {
       prot |= PROT_READ;

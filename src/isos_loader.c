@@ -1,3 +1,5 @@
+//Challenge 1
+
 #include "dl.h"
 #include <argp.h>
 #include <stdio.h>
@@ -80,6 +82,7 @@ static struct argp argp = {
   .argp_domain = NULL
 };
 
+/// @brief Loads a library and executes the functions given as options (main function)
 int main(int argc, char **argv) {
   struct arguments arguments = {0};
   void *handle;
@@ -91,8 +94,7 @@ int main(int argc, char **argv) {
     err(EXIT_FAILURE,"ERROR");
   }
 
-
-
+  // Call each requested function
   for (int i = 0; i < arguments.nb_functions; i++) {
     *(void **)(&func) = my_dlsym(handle, arguments.functions[i]);
     if (!func) {
